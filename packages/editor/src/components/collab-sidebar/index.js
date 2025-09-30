@@ -175,7 +175,7 @@ function CollabSidebarContent( {
 					setShowCommentBoard={ setShowCommentBoard }
 				/>
 				<Comments
-					key={ getSelectedBlockClientId() }
+					// key={ getSelectedBlockClientId() }
 					threads={ comments }
 					onEditComment={ onEditComment }
 					onAddReply={ addNewComment }

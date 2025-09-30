@@ -63,7 +63,6 @@ export function Comments( {
 			? getBlockAttributes( clientId )?.metadata?.commentId
 			: null;
 	}, [] );
-	const [ selectedThread = blockCommentId, setSelectedThread ] = useState();
 
 	const hasThreads = Array.isArray( threads ) && threads.length > 0;
 	if ( ! hasThreads ) {
@@ -89,8 +88,7 @@ export function Comments( {
 			onAddReply={ onAddReply }
 			onCommentDelete={ onCommentDelete }
 			onEditComment={ onEditComment }
-			isSelected={ selectedThread === thread.id }
-			setSelectedThread={ setSelectedThread }
+			isSelected={ blockCommentId === thread.id }
 			setShowCommentBoard={ setShowCommentBoard }
 		/>
 	) );
@@ -102,10 +100,9 @@ function Thread( {
 	onAddReply,
 	onCommentDelete,
 	isSelected,
-	setSelectedThread,
-	setShowCommentBoard,
 } ) {
 	const threadRef = useRef( null );
+	const [ isExpanded, setExpanded ] = useState( false );
 	const { toggleBlockHighlight } = useDispatch( blockEditorStore );
 	const relatedBlockElement = useBlockElement( thread.blockClientId );
 	const debouncedToggleBlockHighlight = useDebounce(
@@ -121,10 +118,9 @@ function Thread( {
 		debouncedToggleBlockHighlight( thread.blockClientId, false );
 	};
 
-	const handleCommentSelect = ( { id, blockClientId } ) => {
-		setShowCommentBoard( false );
-		setSelectedThread( id );
-		if ( blockClientId && relatedBlockElement ) {
+	const handleCommentSelect = () => {
+		setExpanded( true );
+		if ( relatedBlockElement ) {
 			relatedBlockElement.scrollIntoView( {
 				behavior: 'instant',
 				block: 'center',
@@ -137,8 +133,7 @@ function Thread( {
 	};
 
 	const unselectThread = () => {
-		setSelectedThread( null );
-		setShowCommentBoard( false );
+		setExpanded( false );
 	};
 
 	const replies = thread?.reply;
@@ -162,7 +157,7 @@ function Thread( {
 		// eslint-disable-next-line jsx-a11y/role-supports-aria-props
 		<VStack
 			className={ clsx( 'editor-collab-sidebar-panel__thread', {
-				'is-selected': isSelected,
+				'is-selected': isSelected || isExpanded,
 			} ) }
 			id={ `thread-${ thread.id }` }
 			spacing="2"
@@ -170,14 +165,21 @@ function Thread( {
 			onMouseEnter={ onMouseEnter }
 			onMouseLeave={ onMouseLeave }
 			onFocus={ onMouseEnter }
-			onBlur={ onMouseLeave }
+			onBlur={ ( event ) => {
+				if ( event.currentTarget.contains( event.relatedTarget ) ) {
+					return;
+				}
+
+				onMouseLeave();
+				unselectThread();
+			} }
 			onKeyDown={ ( event ) => {
 				// Expand or Collapse thread.
 				if (
 					event.key === 'Enter' &&
 					event.currentTarget === event.target
 				) {
-					if ( isSelected ) {
+					if ( isExpanded ) {
 						unselectThread();
 					} else {
 						handleCommentSelect( thread );
@@ -193,7 +195,7 @@ function Thread( {
 			role="listitem"
 			ref={ threadRef }
 			aria-label={ ariaLabel }
-			aria-expanded={ isSelected }
+			aria-expanded={ isExpanded }
 		>
 			<CommentBoard
 				thread={ thread }
@@ -208,7 +210,7 @@ function Thread( {
 				onDelete={ onCommentDelete }
 				status={ thread.status }
 			/>
-			{ isSelected &&
+			{ isExpanded &&
 				replies.map( ( reply ) => (
 					<VStack
 						key={ reply.id }
@@ -231,13 +233,13 @@ function Thread( {
 						/>
 					</VStack>
 				) ) }
-			{ ! isSelected && restReplies.length > 0 && (
+			{ ! isExpanded && restReplies.length > 0 && (
 				<HStack className="editor-collab-sidebar-panel__more-reply-separator">
 					<Button
 						size="compact"
 						variant="tertiary"
 						className="editor-collab-sidebar-panel__more-reply-button"
-						onClick={ () => setSelectedThread( thread.id ) }
+						onClick={ () => setExpanded( true ) }
 					>
 						{ sprintf(
 							// translators: %s: number of replies.
@@ -251,7 +253,7 @@ function Thread( {
 					</Button>
 				</HStack>
 			) }
-			{ ! isSelected && lastReply && (
+			{ ! isExpanded && lastReply && (
 				<CommentBoard
 					thread={ lastReply }
 					onEdit={
@@ -264,7 +266,7 @@ function Thread( {
 					}
 				/>
 			) }
-			{ isSelected && (
+			{ isExpanded && (
 				<VStack
 					className="editor-collab-sidebar-panel__child-thread"
 					spacing="2"
