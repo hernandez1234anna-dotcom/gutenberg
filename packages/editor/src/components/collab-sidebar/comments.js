@@ -100,6 +100,7 @@ function Thread( {
 	onAddReply,
 	onCommentDelete,
 	isSelected,
+	setShowCommentBoard,
 } ) {
 	const threadRef = useRef( null );
 	const [ isExpanded, setExpanded ] = useState( false );
@@ -119,6 +120,7 @@ function Thread( {
 	};
 
 	const handleCommentSelect = () => {
+		setShowCommentBoard( false );
 		setExpanded( true );
 		if ( relatedBlockElement ) {
 			relatedBlockElement.scrollIntoView( {
@@ -133,6 +135,7 @@ function Thread( {
 	};
 
 	const unselectThread = () => {
+		setShowCommentBoard( false );
 		setExpanded( false );
 	};
 
@@ -161,7 +164,7 @@ function Thread( {
 			} ) }
 			id={ `thread-${ thread.id }` }
 			spacing="2"
-			onClick={ () => handleCommentSelect( thread ) }
+			onMouseDown={ () => handleCommentSelect( thread ) }
 			onMouseEnter={ onMouseEnter }
 			onMouseLeave={ onMouseLeave }
 			onFocus={ onMouseEnter }
@@ -289,7 +292,7 @@ function Thread( {
 								} );
 							} }
 							onCancel={ ( event ) => {
-								threadRef.current?.focus();
+								focusThread();
 								event.stopPropagation(); // Prevent the parent onClick from being triggered
 								unselectThread();
 							} }
