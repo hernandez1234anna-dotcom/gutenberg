@@ -531,6 +531,7 @@ const ValidationComponent = ( {
 		password: string;
 		toggle?: boolean;
 		toggleGroup?: string;
+		datetime?: string;
 	};
 
 	const [ post, setPost ] = useState< ValidatedItem >( {
@@ -551,6 +552,7 @@ const ValidationComponent = ( {
 		password: 'secretpassword123',
 		toggle: undefined,
 		toggleGroup: undefined,
+		datetime: undefined,
 	} );
 
 	const customTextRule = ( value: ValidatedItem ) => {
@@ -656,6 +658,19 @@ const ValidationComponent = ( {
 		}
 		if ( ! /[0-9]/.test( value.password ) ) {
 			return 'Password must contain at least one number.';
+		}
+
+		return null;
+	};
+
+	const customDateTimeRule = ( value: ValidatedItem ) => {
+		if ( ! value.datetime ) {
+			return null;
+		}
+		const selectedDateTime = new Date( value.datetime );
+		const now = new Date();
+		if ( selectedDateTime < now ) {
+			return 'Date and time must not be in the past.';
 		}
 
 		return null;
@@ -854,6 +869,15 @@ const ValidationComponent = ( {
 				custom: maybeCustomRule( customToggleGroupRule ),
 			},
 		},
+		{
+			id: 'datetime',
+			type: 'datetime',
+			label: 'Date Time',
+			isValid: {
+				required,
+				custom: maybeCustomRule( customDateTimeRule ),
+			},
+		},
 	];
 
 	const form = {
@@ -876,6 +900,7 @@ const ValidationComponent = ( {
 			'toggleGroup',
 			'password',
 			'customEdit',
+			'datetime',
 		],
 	};
 
