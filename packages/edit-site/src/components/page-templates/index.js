@@ -1,6 +1,7 @@
 /**
  * WordPress dependencies
  */
+import { Page } from '@wordpress/admin-ui';
 import { __ } from '@wordpress/i18n';
 import { useState, useMemo, useCallback, useEffect } from '@wordpress/element';
 import {
@@ -17,7 +18,6 @@ import { useEvent } from '@wordpress/compose';
 /**
  * Internal dependencies
  */
-import Page from '../page';
 import AddNewTemplate from '../add-new-template';
 import {
 	TEMPLATE_POST_TYPE,
@@ -294,6 +294,7 @@ export default function PageTemplates() {
 			className="edit-site-page-templates"
 			title={ __( 'Templates' ) }
 			actions={ <AddNewTemplate /> }
+			hasPadding={ false }
 		>
 			<DataViews
 				key={ activeView }
